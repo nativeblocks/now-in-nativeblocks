@@ -138,7 +138,7 @@ private fun stringToCoilDimension(value: String, density: Density): Dimension {
         else -> value.toFloatOrNull()?.dp
     }
     return if (dpValue != null) {
-        Dimension(with(density) { dpValue.roundToPx() })
+        Dimension(with(density) { (dpValue / 2).roundToPx() })
     } else {
         Dimension.Undefined
     }
