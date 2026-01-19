@@ -3,38 +3,6 @@ package io.nativeblocks.nativeblocks.popcorn.network
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-enum class TitleType(val value: String) {
-    MOVIE("MOVIE"),
-    TV_SERIES("TV_SERIES"),
-    TV_MINI_SERIES("TV_MINI_SERIES"),
-    TV_SPECIAL("TV_SPECIAL"),
-    TV_MOVIE("TV_MOVIE"),
-    SHORT("SHORT"),
-    VIDEO("VIDEO"),
-    VIDEO_GAME("VIDEO_GAME");
-
-    companion object {
-        fun all(): List<TitleType> = entries
-    }
-}
-
-enum class SortBy(val value: String) {
-    SORT_BY_USER_RATING("SORT_BY_USER_RATING"),
-    SORT_BY_RELEASE_DATE("SORT_BY_RELEASE_DATE"),
-    SORT_BY_POPULARITY("SORT_BY_POPULARITY")
-}
-
-enum class SortOrder(val value: String) {
-    ASC("ASC"),
-    DESC("DESC")
-}
-
-@Serializable
-data class ListTitlesResponse(
-    @SerialName("titles") val titles: List<Title> = emptyList(),
-    @SerialName("nextPageToken") val nextPageToken: String? = null
-)
-
 @Serializable
 data class Title(
     @SerialName("id") val id: String,
@@ -123,21 +91,60 @@ data class Episode(
 )
 
 @Serializable
-data class ListInterestsResponse(
-    @SerialName("categories") val categories: List<InterestCategory> = emptyList()
+data class BatchGetTitlesResponse(
+    @SerialName("titles") val titles: List<Title> = emptyList()
 )
 
-@Serializable
-data class InterestCategory(
-    @SerialName("id") val id: String? = null,
-    @SerialName("name") val name: String? = null,
-    @SerialName("interests") val interests: List<Interest> = emptyList()
-)
+enum class MovieCategory {
+    TopRated,
+    RecentRelease,
+    MostPopular
+}
 
-@Serializable
-data class Interest(
-    @SerialName("id") val id: String,
-    @SerialName("name") val name: String? = null,
-    @SerialName("description") val description: String? = null,
-    @SerialName("image") val image: Image? = null
+data class CuratedMovie(
+    val category: MovieCategory,
+    val title: String,
+    val imdbId: String
 )
+object CuratedMovies {
+    val movies = listOf(
+        // --- Top Rated (All-Time Classics) ---
+        CuratedMovie(MovieCategory.TopRated, "The Shawshank Redemption", "tt0111161"),
+        CuratedMovie(MovieCategory.TopRated, "The Godfather", "tt0068646"),
+        CuratedMovie(MovieCategory.TopRated, "The Dark Knight", "tt0468569"),
+        CuratedMovie(MovieCategory.TopRated, "Schindler's List", "tt0108052"),
+        CuratedMovie(MovieCategory.TopRated, "12 Angry Men", "tt0050083"),
+        CuratedMovie(MovieCategory.TopRated, "Pulp Fiction", "tt0110912"),
+        CuratedMovie(MovieCategory.TopRated, "Inception", "tt1375666"),
+        CuratedMovie(MovieCategory.TopRated, "Fight Club", "tt0137523"),
+        CuratedMovie(MovieCategory.TopRated, "Forrest Gump", "tt0109830"),
+        CuratedMovie(MovieCategory.TopRated, "The Matrix", "tt0133093"),
+
+        // --- Recent Release (2025 - Early 2026) ---
+        CuratedMovie(MovieCategory.RecentRelease, "How to Train Your Dragon", "tt26743210"),
+        CuratedMovie(MovieCategory.RecentRelease, "28 Years Later: The Bone Temple", "tt32141377"),
+        CuratedMovie(MovieCategory.RecentRelease, "Flow", "tt4772188"),
+        CuratedMovie(MovieCategory.RecentRelease, "Nosferatu", "tt5040012"),
+        CuratedMovie(MovieCategory.RecentRelease, "Mickey 17", "tt12299608"),
+        CuratedMovie(MovieCategory.RecentRelease, "Gladiator II", "tt9218128"),
+        CuratedMovie(MovieCategory.RecentRelease, "Dune: Part Two", "tt15239678"),
+
+        // --- Most Popular (Trending & Anticipated) ---
+        CuratedMovie(MovieCategory.MostPopular, "The Odyssey", "tt33764258"),
+        CuratedMovie(MovieCategory.MostPopular, "Avengers: Doomsday", "tt21357150"),
+        CuratedMovie(MovieCategory.MostPopular, "Project Hail Mary", "tt12042730"),
+        CuratedMovie(MovieCategory.MostPopular, "Spider-Man: Brand New Day", "tt22084616"),
+        CuratedMovie(MovieCategory.MostPopular, "Michael", "tt1560220"),
+        CuratedMovie(MovieCategory.MostPopular, "Avatar: Fire and Ash", "tt1757678"),
+        CuratedMovie(MovieCategory.MostPopular, "Superman", "tt1560640"),
+        CuratedMovie(MovieCategory.MostPopular, "The Wild Robot", "tt29623480"),
+        CuratedMovie(MovieCategory.MostPopular, "Interstellar", "tt0816692"),
+        CuratedMovie(MovieCategory.MostPopular, "Get Out", "tt5052448")
+    )
+
+    fun getByCategory(category: MovieCategory): List<CuratedMovie> =
+        movies.filter { it.category == category }
+
+    fun getAllUniqueImdbIds(): List<String> =
+        movies.map { it.imdbId }.distinct()
+}

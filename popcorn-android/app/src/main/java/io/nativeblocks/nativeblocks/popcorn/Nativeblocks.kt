@@ -7,11 +7,9 @@ import io.nativeblocks.core.api.NativeblocksManager
 import io.nativeblocks.core.api.provider.logger.INativeLogger
 import io.nativeblocks.core.api.provider.logger.LoggerEventLevel
 import io.nativeblocks.foundation.FoundationProvider
-import io.nativeblocks.nativeblocks.popcorn.action.GetInterestsAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetMostPopularTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetRecentReleasesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTitleDetailsAction
-import io.nativeblocks.nativeblocks.popcorn.action.GetTitlesByInterestAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.action.AppActionProvider
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.block.AppBlockProvider
@@ -21,10 +19,8 @@ import kotlinx.coroutines.withContext
 
 class Nativeblocks(
     private val context: Context,
-    private val getInterestsAction: GetInterestsAction,
     private val getRecentReleasesAction: GetRecentReleasesAction,
     private val getTitleDetailsAction: GetTitleDetailsAction,
-    private val getTitlesByInterestAction: GetTitlesByInterestAction,
     private val getTopRatedTitlesAction: GetTopRatedTitlesAction,
     private val getMostPopularTitlesAction: GetMostPopularTitlesAction,
 ) {
@@ -40,16 +36,14 @@ class Nativeblocks(
         FoundationProvider.provide()
         AppBlockProvider.provideBlocks()
         AppActionProvider.provideActions(
-            getInterestsAction = getInterestsAction,
             getRecentReleasesAction = getRecentReleasesAction,
             getTitleDetailsAction = getTitleDetailsAction,
-            getTitlesByInterestAction = getTitlesByInterestAction,
             getTopRatedTitlesAction = getTopRatedTitlesAction,
             getMostPopularTitlesAction = getMostPopularTitlesAction
         )
 
         initWandkit()
-//        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
+        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
     }
 }
 
