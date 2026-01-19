@@ -20,7 +20,8 @@ enum class TitleType(val value: String) {
 
 enum class SortBy(val value: String) {
     SORT_BY_USER_RATING("SORT_BY_USER_RATING"),
-    SORT_BY_RELEASE_DATE("SORT_BY_RELEASE_DATE")
+    SORT_BY_RELEASE_DATE("SORT_BY_RELEASE_DATE"),
+    SORT_BY_POPULARITY("SORT_BY_POPULARITY")
 }
 
 enum class SortOrder(val value: String) {

@@ -7,29 +7,63 @@ import io.nativeblocks.core.api.NativeblocksManager
 import io.nativeblocks.core.api.provider.logger.INativeLogger
 import io.nativeblocks.core.api.provider.logger.LoggerEventLevel
 import io.nativeblocks.foundation.FoundationProvider
+import io.nativeblocks.nativeblocks.popcorn.action.GetInterestsAction
+import io.nativeblocks.nativeblocks.popcorn.action.GetMostPopularTitlesAction
+import io.nativeblocks.nativeblocks.popcorn.action.GetRecentReleasesAction
+import io.nativeblocks.nativeblocks.popcorn.action.GetTitleDetailsAction
+import io.nativeblocks.nativeblocks.popcorn.action.GetTitlesByInterestAction
+import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
+import io.nativeblocks.nativeblocks.popcorn.integration.consumer.action.AppActionProvider
+import io.nativeblocks.nativeblocks.popcorn.integration.consumer.block.AppBlockProvider
 import io.nativeblocks.wandkit.DevKit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-fun initNativeblocks(context: Context) {
-    NativeblocksManager.initialize(
-        applicationContext = context,
-        edition = NativeblocksEdition.Cloud(
-            endpoint = BuildConfig.NATIVEBLOCKS_API_URL,
-            apiKey = BuildConfig.NATIVEBLOCKS_API_KEY,
-            developmentMode = BuildConfig.DEBUG
+class Nativeblocks(
+    private val context: Context,
+    private val getInterestsAction: GetInterestsAction,
+    private val getRecentReleasesAction: GetRecentReleasesAction,
+    private val getTitleDetailsAction: GetTitleDetailsAction,
+    private val getTitlesByInterestAction: GetTitlesByInterestAction,
+    private val getTopRatedTitlesAction: GetTopRatedTitlesAction,
+    private val getMostPopularTitlesAction: GetMostPopularTitlesAction,
+) {
+    suspend fun initNativeblocks() {
+        NativeblocksManager.initialize(
+            applicationContext = context,
+            edition = NativeblocksEdition.Cloud(
+                endpoint = BuildConfig.NATIVEBLOCKS_API_URL,
+                apiKey = BuildConfig.NATIVEBLOCKS_API_KEY,
+                developmentMode = BuildConfig.DEBUG
+            )
         )
-    )
-    FoundationProvider.provide()
+        FoundationProvider.provide()
+        AppBlockProvider.provideBlocks()
+        AppActionProvider.provideActions(
+            getInterestsAction = getInterestsAction,
+            getRecentReleasesAction = getRecentReleasesAction,
+            getTitleDetailsAction = getTitleDetailsAction,
+            getTitlesByInterestAction = getTitlesByInterestAction,
+            getTopRatedTitlesAction = getTopRatedTitlesAction,
+            getMostPopularTitlesAction = getMostPopularTitlesAction
+        )
 
-    if (BuildConfig.DEBUG) {
-        val devKit = DevKit.Builder()
-            .keepScreenOn()
-            .autoConnect()
-            .enableLogging()
-            .build()
-        NativeblocksManager.getInstance().wandKit(devKit)
+        initWandkit()
+//        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
     }
+}
 
-    NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
+suspend fun initWandkit() {
+    withContext(Dispatchers.IO) {
+        if (BuildConfig.DEBUG) {
+            val devKit = DevKit.Builder()
+                .keepScreenOn()
+                .autoConnect()
+                .enableLogging()
+                .build()
+            NativeblocksManager.getInstance().wandKit(devKit)
+        }
+    }
 }
 
 private class AppLogger : INativeLogger {

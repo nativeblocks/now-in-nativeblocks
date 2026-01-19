@@ -9,6 +9,7 @@ import io.nativeblocks.compiler.type.NativeActionProp
 import io.nativeblocks.compiler.type.NativeActionValuePicker
 import io.nativeblocks.compiler.type.NativeActionValuePickerOption
 import io.nativeblocks.compiler.type.Then
+import io.nativeblocks.nativeblocks.popcorn.mapper.withSafeImages
 import io.nativeblocks.nativeblocks.popcorn.network.RestApi
 import io.nativeblocks.nativeblocks.popcorn.network.TitleType
 import kotlinx.serialization.encodeToString
@@ -18,7 +19,8 @@ import kotlinx.serialization.json.Json
     keyType = "POPCORN_GET_TITLES_BY_INTEREST",
     name = "Get Titles by Interest",
     description = "Fetches top rated titles for a specific genre/interest from IMDB API",
-    version = 1
+    version = 1,
+    versionName = "1"
 )
 class GetTitlesByInterestAction(
     private val restApi: RestApi,
@@ -86,7 +88,7 @@ class GetTitlesByInterestAction(
             types = types,
             limit = parameters.limit
         ).onSuccess { titles ->
-            val titlesJson = json.encodeToString(titles)
+            val titlesJson = json.encodeToString(titles.withSafeImages())
             parameters.onSuccess(titlesJson)
         }.onFailure { error ->
             parameters.onFailure(error.message ?: "Unknown error")

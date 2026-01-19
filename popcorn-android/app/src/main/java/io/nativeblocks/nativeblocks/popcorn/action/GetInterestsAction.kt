@@ -14,7 +14,8 @@ import kotlinx.serialization.json.Json
     keyType = "POPCORN_GET_INTERESTS",
     name = "Get Interests",
     description = "Fetches all available genres/interests from IMDB API",
-    version = 1
+    version = 1,
+    versionName = "1"
 )
 class GetInterestsAction(
     private val restApi: RestApi,

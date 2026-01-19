@@ -10,7 +10,7 @@ import okhttp3.Request
 class RestApi(
     private val client: OkHttpClient,
     private val json: Json,
-    private val baseUrl: String = "https://api.imdbapi.dev/v1"
+    private val baseUrl: String = "https://api.imdbapi.dev"
 ) {
 
     suspend fun getTopRatedTitles(
@@ -31,7 +31,7 @@ class RestApi(
         }
 
         val response: ListTitlesResponse = executeGet(urlBuilder.build().toString())
-        response.titles
+        response.titles.filter { it.primaryImage != null }.take(limit)
     }
 
     suspend fun getRecentReleases(
@@ -48,17 +48,25 @@ class RestApi(
         }
 
         val response: ListTitlesResponse = executeGet(urlBuilder.build().toString())
-        response.titles
+        response.titles.filter { it.primaryImage != null }.take(limit)
     }
 
-    suspend fun getTopRatedMovies(limit: Int = 10): Result<List<Title>> =
-        getTopRatedTitles(types = listOf(TitleType.MOVIE), limit = limit)
+    suspend fun getMostPopulars(
+        types: List<TitleType> = TitleType.all(),
+        limit: Int = 10
+    ): Result<List<Title>> = runCatching {
+        val urlBuilder = "$baseUrl/titles".toHttpUrl().newBuilder()
+            .addQueryParameter("sortBy", SortBy.SORT_BY_POPULARITY.value)
+            .addQueryParameter("sortOrder", SortOrder.DESC.value)
+            .addQueryParameter("limit", limit.toString())
 
-    suspend fun getTopRatedSeries(limit: Int = 10): Result<List<Title>> =
-        getTopRatedTitles(
-            types = listOf(TitleType.TV_SERIES, TitleType.TV_MINI_SERIES),
-            limit = limit
-        )
+        types.forEach { type ->
+            urlBuilder.addQueryParameter("types", type.value)
+        }
+
+        val response: ListTitlesResponse = executeGet(urlBuilder.build().toString())
+        response.titles.filter { it.primaryImage != null }.take(limit)
+    }
 
     suspend fun getTitleDetails(titleId: String): Result<TitleDetail> = runCatching {
         executeGet("$baseUrl/titles/$titleId")
@@ -85,7 +93,7 @@ class RestApi(
         }
 
         val response: ListTitlesResponse = executeGet(urlBuilder.build().toString())
-        response.titles
+        response.titles.filter { it.primaryImage != null }.take(limit)
     }
 
     private suspend inline fun <reified T> executeGet(url: String): T = withContext(Dispatchers.IO) {
@@ -95,7 +103,7 @@ class RestApi(
             .build()
 
         val response = client.newCall(request).execute()
-        val body = response.body?.string() ?: throw IllegalStateException("Response body is null")
+        val body = response.body.string()
 
         if (!response.isSuccessful) {
             throw IllegalStateException("HTTP ${response.code}: $body")

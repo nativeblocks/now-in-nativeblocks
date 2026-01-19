@@ -9,6 +9,7 @@ import io.nativeblocks.compiler.type.NativeActionProp
 import io.nativeblocks.compiler.type.NativeActionValuePicker
 import io.nativeblocks.compiler.type.NativeActionValuePickerOption
 import io.nativeblocks.compiler.type.Then
+import io.nativeblocks.nativeblocks.popcorn.mapper.withSafeImages
 import io.nativeblocks.nativeblocks.popcorn.network.RestApi
 import io.nativeblocks.nativeblocks.popcorn.network.TitleType
 import kotlinx.serialization.encodeToString
@@ -18,7 +19,8 @@ import kotlinx.serialization.json.Json
     keyType = "POPCORN_GET_RECENT_RELEASES",
     name = "Get Recent Releases",
     description = "Fetches recently released titles from IMDB API with optional type filter",
-    version = 1
+    version = 1,
+    versionName = "1"
 )
 class GetRecentReleasesAction(
     private val restApi: RestApi,
@@ -75,7 +77,7 @@ class GetRecentReleasesAction(
 
         restApi.getRecentReleases(types = types, limit = parameters.limit)
             .onSuccess { titles ->
-                val titlesJson = json.encodeToString(titles)
+                val titlesJson = json.encodeToString(titles.withSafeImages())
                 parameters.onSuccess(titlesJson)
             }
             .onFailure { error ->

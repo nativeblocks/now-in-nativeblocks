@@ -6,6 +6,7 @@ import io.nativeblocks.compiler.type.NativeActionEvent
 import io.nativeblocks.compiler.type.NativeActionFunction
 import io.nativeblocks.compiler.type.NativeActionParameter
 import io.nativeblocks.compiler.type.Then
+import io.nativeblocks.nativeblocks.popcorn.mapper.withSafeImage
 import io.nativeblocks.nativeblocks.popcorn.network.RestApi
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -14,7 +15,8 @@ import kotlinx.serialization.json.Json
     keyType = "POPCORN_GET_TITLE_DETAILS",
     name = "Get Title Details",
     description = "Fetches detailed information about a title using its IMDB ID",
-    version = 1
+    version = 1,
+    versionName = "1"
 )
 class GetTitleDetailsAction(
     private val restApi: RestApi,
@@ -54,7 +56,7 @@ class GetTitleDetailsAction(
 
         restApi.getTitleDetails(parameters.titleId)
             .onSuccess { titleDetail ->
-                val titleDetailJson = json.encodeToString(titleDetail)
+                val titleDetailJson = json.encodeToString(titleDetail.withSafeImage())
                 parameters.onSuccess(titleDetailJson)
             }
             .onFailure { error ->
