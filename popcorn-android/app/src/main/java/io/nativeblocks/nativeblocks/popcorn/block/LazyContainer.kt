@@ -140,7 +140,10 @@ fun LazyContainerBlock(
             horizontalArrangement = Arrangement.spacedBy(itemSpacing.dp),
             verticalAlignment = verticalAlignment
         ) {
-            itemsIndexed(items) { index, _ ->
+            itemsIndexed(
+                items = items,
+                key = { _, title -> title.id }
+            ) { index, _ ->
                 onItem(index)
             }
         }
@@ -151,7 +154,10 @@ fun LazyContainerBlock(
             verticalArrangement = Arrangement.spacedBy(itemSpacing.dp),
             horizontalAlignment = horizontalAlignment
         ) {
-            itemsIndexed(items) { index, _ ->
+            itemsIndexed(
+                items = items,
+                key = { _, title -> title.id }
+            ) { index, _ ->
                 onItem(index)
             }
         }

@@ -1,8 +1,10 @@
 package io.nativeblocks.nativeblocks.popcorn.network
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@Immutable
 @Serializable
 data class Title(
     @SerialName("id") val id: String,
@@ -18,6 +20,7 @@ data class Title(
     @SerialName("plot") val plot: String? = null
 )
 
+@Immutable
 @Serializable
 data class TitleDetail(
     @SerialName("id") val id: String,
@@ -42,12 +45,14 @@ data class TitleDetail(
     @SerialName("episodes") val episodes: EpisodesInfo? = null
 )
 
+@Immutable
 @Serializable
 data class Rating(
     @SerialName("aggregateRating") val aggregateRating: Double? = null,
     @SerialName("voteCount") val voteCount: Int? = null
 )
 
+@Immutable
 @Serializable
 data class Image(
     @SerialName("url") val url: String? = null,
@@ -56,6 +61,7 @@ data class Image(
     @SerialName("caption") val caption: String? = null
 )
 
+@Immutable
 @Serializable
 data class Person(
     @SerialName("id") val id: String? = null,
@@ -64,6 +70,7 @@ data class Person(
     @SerialName("characters") val characters: List<String> = emptyList()
 )
 
+@Immutable
 @Serializable
 data class EpisodesInfo(
     @SerialName("seasons") val seasons: List<Season> = emptyList(),
@@ -71,12 +78,14 @@ data class EpisodesInfo(
     @SerialName("totalSeasons") val totalSeasons: Int? = null
 )
 
+@Immutable
 @Serializable
 data class Season(
     @SerialName("seasonNumber") val seasonNumber: Int? = null,
     @SerialName("episodes") val episodes: List<Episode> = emptyList()
 )
 
+@Immutable
 @Serializable
 data class Episode(
     @SerialName("id") val id: String? = null,
@@ -90,6 +99,7 @@ data class Episode(
     @SerialName("image") val image: Image? = null
 )
 
+@Immutable
 @Serializable
 data class BatchGetTitlesResponse(
     @SerialName("titles") val titles: List<Title> = emptyList()
@@ -106,6 +116,7 @@ data class CuratedMovie(
     val title: String,
     val imdbId: String
 )
+
 object CuratedMovies {
     val movies = listOf(
         // --- Top Rated (All-Time Classics) ---
