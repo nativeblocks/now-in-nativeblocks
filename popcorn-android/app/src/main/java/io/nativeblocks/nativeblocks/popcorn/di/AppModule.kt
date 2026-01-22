@@ -5,9 +5,11 @@ import io.nativeblocks.nativeblocks.popcorn.action.GetMostPopularTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetRecentReleasesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTitleDetailsAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
+import io.nativeblocks.nativeblocks.popcorn.cache.CacheManager
 import io.nativeblocks.nativeblocks.popcorn.network.CacheInterceptor
 import io.nativeblocks.nativeblocks.popcorn.network.OfflineCacheInterceptor
 import io.nativeblocks.nativeblocks.popcorn.network.RestApi
+import io.nativeblocks.nativeblocks.popcorn.repository.MovieRepository
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
 import okhttp3.OkHttpClient
@@ -46,6 +48,10 @@ val appModule = module {
     }
 
     single { RestApi(get(), get()) }
+
+    single { CacheManager(androidContext()) }
+
+    single { MovieRepository(get(), get(), get()) }
 
     factory { GetTopRatedTitlesAction(get(), get()) }
     factory { GetRecentReleasesAction(get(), get()) }

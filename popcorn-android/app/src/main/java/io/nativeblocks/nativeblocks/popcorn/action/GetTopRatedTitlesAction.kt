@@ -9,7 +9,7 @@ import io.nativeblocks.compiler.type.NativeActionProp
 import io.nativeblocks.compiler.type.NativeActionValuePicker
 import io.nativeblocks.compiler.type.Then
 import io.nativeblocks.nativeblocks.popcorn.mapper.withSafeImages
-import io.nativeblocks.nativeblocks.popcorn.network.RestApi
+import io.nativeblocks.nativeblocks.popcorn.repository.MovieRepository
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -21,7 +21,7 @@ import kotlinx.serialization.json.Json
     versionName = "2"
 )
 class GetTopRatedTitlesAction(
-    private val restApi: RestApi,
+    private val repository: MovieRepository,
     private val json: Json
 ) {
 
@@ -54,7 +54,7 @@ class GetTopRatedTitlesAction(
 
     @NativeActionFunction
     suspend fun invoke(parameters: Parameters) {
-        restApi.getTopRatedTitles(limit = parameters.limit)
+        repository.getTopRatedTitles(limit = parameters.limit)
             .onSuccess { titles ->
                 val titlesJson = json.encodeToString(titles.withSafeImages())
                 parameters.onSuccess(titlesJson)

@@ -31,8 +31,10 @@ data class TitleDetail(
     @SerialName("startYear") val startYear: Int? = null,
     @SerialName("endYear") val endYear: Int? = null,
     @SerialName("runtime") val runtime: Int? = null,
+    @SerialName("runtimeSeconds") val runtimeSeconds: Int? = null,
     @SerialName("genres") val genres: List<String> = emptyList(),
     @SerialName("rating") val rating: Rating? = null,
+    @SerialName("metacritic") val metacritic: Metacritic? = null,
     @SerialName("primaryImage") val primaryImage: Image? = null,
     @SerialName("plot") val plot: String? = null,
     @SerialName("directors") val directors: List<Person> = emptyList(),
@@ -40,10 +42,16 @@ data class TitleDetail(
     @SerialName("stars") val stars: List<Person> = emptyList(),
     @SerialName("languages") val languages: List<String> = emptyList(),
     @SerialName("countries") val countries: List<String> = emptyList(),
-    @SerialName("spokenLanguages") val spokenLanguages: List<String> = emptyList(),
-    @SerialName("productionCountries") val productionCountries: List<String> = emptyList(),
+    @SerialName("spokenLanguages") val spokenLanguages: List<SpokenLanguage> = emptyList(),
+    @SerialName("productionCountries") val productionCountries: List<ProductionCountry> = emptyList(),
+    @SerialName("originCountries") val originCountries: List<OriginCountry> = emptyList(),
+    @SerialName("interests") val interests: List<Interest> = emptyList(),
     @SerialName("episodes") val episodes: EpisodesInfo? = null
-)
+) {
+    // Helper to get runtime in minutes
+    val runtimeMinutes: Int?
+        get() = runtime ?: runtimeSeconds?.let { it / 60 }
+}
 
 @Immutable
 @Serializable
@@ -66,9 +74,21 @@ data class Image(
 data class Person(
     @SerialName("id") val id: String? = null,
     @SerialName("name") val name: String? = null,
+    @SerialName("displayName") val displayName: String? = null,
     @SerialName("image") val image: Image? = null,
-    @SerialName("characters") val characters: List<String> = emptyList()
-)
+    @SerialName("primaryImage") val primaryImage: Image? = null,
+    @SerialName("characters") val characters: List<String> = emptyList(),
+    @SerialName("alternativeNames") val alternativeNames: List<String> = emptyList(),
+    @SerialName("primaryProfessions") val primaryProfessions: List<String> = emptyList()
+) {
+    // Helper to get the best available name
+    val effectiveName: String?
+        get() = displayName ?: name
+
+    // Helper to get the best available image
+    val effectiveImage: Image?
+        get() = primaryImage ?: image
+}
 
 @Immutable
 @Serializable
@@ -97,6 +117,42 @@ data class Episode(
     @SerialName("rating") val rating: Rating? = null,
     @SerialName("runtime") val runtime: Int? = null,
     @SerialName("image") val image: Image? = null
+)
+
+@Immutable
+@Serializable
+data class Metacritic(
+    @SerialName("score") val score: Int? = null,
+    @SerialName("reviewCount") val reviewCount: Int? = null
+)
+
+@Immutable
+@Serializable
+data class SpokenLanguage(
+    @SerialName("code") val code: String? = null,
+    @SerialName("name") val name: String? = null
+)
+
+@Immutable
+@Serializable
+data class ProductionCountry(
+    @SerialName("code") val code: String? = null,
+    @SerialName("name") val name: String? = null
+)
+
+@Immutable
+@Serializable
+data class OriginCountry(
+    @SerialName("code") val code: String? = null,
+    @SerialName("name") val name: String? = null
+)
+
+@Immutable
+@Serializable
+data class Interest(
+    @SerialName("id") val id: String? = null,
+    @SerialName("name") val name: String? = null,
+    @SerialName("isSubgenre") val isSubgenre: Boolean? = null
 )
 
 @Immutable

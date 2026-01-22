@@ -7,7 +7,7 @@ import io.nativeblocks.compiler.type.NativeActionFunction
 import io.nativeblocks.compiler.type.NativeActionParameter
 import io.nativeblocks.compiler.type.Then
 import io.nativeblocks.nativeblocks.popcorn.mapper.withSafeImage
-import io.nativeblocks.nativeblocks.popcorn.network.RestApi
+import io.nativeblocks.nativeblocks.popcorn.repository.MovieRepository
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -19,7 +19,7 @@ import kotlinx.serialization.json.Json
     versionName = "1"
 )
 class GetTitleDetailsAction(
-    private val restApi: RestApi,
+    private val repository: MovieRepository,
     private val json: Json
 ) {
 
@@ -54,13 +54,11 @@ class GetTitleDetailsAction(
             return
         }
 
-        restApi.getTitleDetails(parameters.titleId)
-            .onSuccess { titleDetail ->
-                val titleDetailJson = json.encodeToString(titleDetail.withSafeImage())
-                parameters.onSuccess(titleDetailJson)
-            }
-            .onFailure { error ->
-                parameters.onFailure(error.message ?: "Unknown error")
-            }
+        repository.getTitleDetails(parameters.titleId).onSuccess { titleDetail ->
+            val titleDetailJson = json.encodeToString(titleDetail.withSafeImage())
+            parameters.onSuccess(titleDetailJson)
+        }.onFailure { error ->
+            parameters.onFailure(error.message ?: "Unknown error")
+        }
     }
 }
