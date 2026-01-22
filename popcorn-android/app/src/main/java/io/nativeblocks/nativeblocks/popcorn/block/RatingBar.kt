@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -148,6 +147,10 @@ fun RatingBar(
             // Fallback to plain values
             Pair(rating.toDoubleOrNull() ?: 0.0, voteCount.toLongOrNull() ?: 0L)
         }
+    }
+
+    if (ratingValue == 0.0 || votes == 0L) {
+        return
     }
 
     val parsedVoteCountOpacity = voteCountOpacity.toFloatOrNull() ?: 0.6f
