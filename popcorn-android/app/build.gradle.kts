@@ -63,6 +63,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.datastore.preferences)
+    implementation(libs.navigation.compose)
     implementation(libs.koin.android)
     implementation(libs.coil.compose)
 

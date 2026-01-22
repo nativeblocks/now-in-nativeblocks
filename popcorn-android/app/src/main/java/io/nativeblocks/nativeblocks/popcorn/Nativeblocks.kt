@@ -11,6 +11,8 @@ import io.nativeblocks.nativeblocks.popcorn.action.GetMostPopularTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetRecentReleasesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTitleDetailsAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
+import io.nativeblocks.nativeblocks.popcorn.action.GoBackAction
+import io.nativeblocks.nativeblocks.popcorn.action.NavigateToDetailAction
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.action.AppActionProvider
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.block.AppBlockProvider
 import io.nativeblocks.wandkit.DevKit
@@ -23,6 +25,8 @@ class Nativeblocks(
     private val getTitleDetailsAction: GetTitleDetailsAction,
     private val getTopRatedTitlesAction: GetTopRatedTitlesAction,
     private val getMostPopularTitlesAction: GetMostPopularTitlesAction,
+    private val goBackAction: GoBackAction,
+    private val navigateToDetailAction: NavigateToDetailAction
 ) {
     suspend fun initNativeblocks() {
         NativeblocksManager.initialize(
@@ -39,11 +43,13 @@ class Nativeblocks(
             getRecentReleasesAction = getRecentReleasesAction,
             getTitleDetailsAction = getTitleDetailsAction,
             getTopRatedTitlesAction = getTopRatedTitlesAction,
-            getMostPopularTitlesAction = getMostPopularTitlesAction
+            getMostPopularTitlesAction = getMostPopularTitlesAction,
+            goBackAction = goBackAction,
+            navigateToDetailAction = navigateToDetailAction,
         )
 
         initWandkit()
-        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
+//        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
     }
 }
 
