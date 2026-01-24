@@ -17,7 +17,7 @@ navigation = "2.8.5"
 nativeblocks = "1.7.2"
 nativeblocksCompiler = "1.3.1"
 nativeblocksFoundation = "1.2.1"
-nativeblocksWandkit = "1.1.0"
+nativeblocksWandkit = "1.2.0"
 nativeblocksGradlePlung = "1.2.1"
 
 [libraries]

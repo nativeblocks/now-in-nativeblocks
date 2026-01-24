@@ -2,6 +2,7 @@ package io.nativeblocks.nativeblocks.popcorn
 
 import android.content.Context
 import android.util.Log
+import androidx.activity.ComponentActivity
 import io.nativeblocks.core.api.NativeblocksEdition
 import io.nativeblocks.core.api.NativeblocksManager
 import io.nativeblocks.core.api.provider.logger.INativeLogger
@@ -28,7 +29,7 @@ class Nativeblocks(
     private val goBackAction: GoBackAction,
     private val navigateToDetailAction: NavigateToDetailAction
 ) {
-    suspend fun initNativeblocks() {
+    fun initNativeblocks() {
         NativeblocksManager.initialize(
             applicationContext = context,
             edition = NativeblocksEdition.Cloud(
@@ -47,24 +48,23 @@ class Nativeblocks(
             goBackAction = goBackAction,
             navigateToDetailAction = navigateToDetailAction,
         )
-
-        initWandkit()
 //        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
     }
-}
-
-suspend fun initWandkit() {
-    withContext(Dispatchers.IO) {
-        if (BuildConfig.DEBUG) {
-            val devKit = DevKit.Builder()
-                .keepScreenOn()
-                .autoConnect()
-                .enableLogging()
-                .build()
-            NativeblocksManager.getInstance().wandKit(devKit)
+    suspend fun initWandkit(activity: ComponentActivity) {
+        withContext(Dispatchers.IO) {
+            if (BuildConfig.DEBUG) {
+                val devKit = DevKit.Builder(activity)
+                    .keepScreenOn()
+                    .autoConnect()
+                    .logTracking()
+                    .build()
+                NativeblocksManager.getInstance().wandKit(devKit)
+            }
         }
     }
 }
+
+
 
 private class AppLogger : INativeLogger {
     override fun log(
