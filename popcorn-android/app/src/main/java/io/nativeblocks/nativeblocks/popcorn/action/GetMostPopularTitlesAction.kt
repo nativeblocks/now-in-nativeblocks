@@ -10,6 +10,7 @@ import io.nativeblocks.compiler.type.NativeActionValuePicker
 import io.nativeblocks.compiler.type.Then
 import io.nativeblocks.nativeblocks.popcorn.mapper.withSafeImages
 import io.nativeblocks.nativeblocks.popcorn.repository.MovieRepository
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -55,12 +56,13 @@ class GetMostPopularTitlesAction(
     @NativeActionFunction
     suspend fun invoke(parameters: Parameters) {
         repository.getMostPopularTitles(limit = parameters.limit)
-            .onSuccess { titles ->
-                val titlesJson = json.encodeToString(titles.withSafeImages())
-                parameters.onSuccess(titlesJson)
-            }
-            .onFailure { error ->
-                parameters.onFailure(error.message ?: "Unknown error")
+            .collectLatest { result ->
+                result.onSuccess { titles ->
+                    val titlesJson = json.encodeToString(titles.withSafeImages())
+                    parameters.onSuccess(titlesJson)
+                }.onFailure { error ->
+                    parameters.onFailure(error.message ?: "Unknown error")
+                }
             }
     }
 }

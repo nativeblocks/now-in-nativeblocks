@@ -14,6 +14,7 @@ import io.nativeblocks.nativeblocks.popcorn.action.GetTitleDetailsAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GoBackAction
 import io.nativeblocks.nativeblocks.popcorn.action.NavigateToDetailAction
+import io.nativeblocks.nativeblocks.popcorn.action.ParseTitleDetailAction
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.action.AppActionProvider
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.block.AppBlockProvider
 import io.nativeblocks.wandkit.DevKit
@@ -27,7 +28,8 @@ class Nativeblocks(
     private val getTopRatedTitlesAction: GetTopRatedTitlesAction,
     private val getMostPopularTitlesAction: GetMostPopularTitlesAction,
     private val goBackAction: GoBackAction,
-    private val navigateToDetailAction: NavigateToDetailAction
+    private val navigateToDetailAction: NavigateToDetailAction,
+    private val parseTitleDetailAction: ParseTitleDetailAction
 ) {
     fun initNativeblocks() {
         NativeblocksManager.initialize(
@@ -47,8 +49,9 @@ class Nativeblocks(
             getMostPopularTitlesAction = getMostPopularTitlesAction,
             goBackAction = goBackAction,
             navigateToDetailAction = navigateToDetailAction,
+            parseTitleDetailAction = parseTitleDetailAction,
         )
-//        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
+        NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
     }
     suspend fun initWandkit(activity: ComponentActivity) {
         withContext(Dispatchers.IO) {
@@ -58,13 +61,11 @@ class Nativeblocks(
                     .autoConnect()
                     .logTracking()
                     .build()
-                NativeblocksManager.getInstance().wandKit(devKit)
+                NativeblocksManager.getInstance().wandkit(devKit)
             }
         }
     }
 }
-
-
 
 private class AppLogger : INativeLogger {
     override fun log(

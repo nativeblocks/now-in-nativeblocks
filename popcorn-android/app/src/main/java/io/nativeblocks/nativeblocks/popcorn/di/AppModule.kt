@@ -7,6 +7,7 @@ import io.nativeblocks.nativeblocks.popcorn.action.GetTitleDetailsAction
 import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GoBackAction
 import io.nativeblocks.nativeblocks.popcorn.action.NavigateToDetailAction
+import io.nativeblocks.nativeblocks.popcorn.action.ParseTitleDetailAction
 import io.nativeblocks.nativeblocks.popcorn.cache.CacheManager
 import io.nativeblocks.nativeblocks.popcorn.network.CacheInterceptor
 import io.nativeblocks.nativeblocks.popcorn.network.OfflineCacheInterceptor
@@ -61,9 +62,11 @@ val appModule = module {
     factory { GetMostPopularTitlesAction(get(), get()) }
     factory { GoBackAction() }
     factory { NavigateToDetailAction() }
+    factory { ParseTitleDetailAction(get()) }
 
     single {
         Nativeblocks(
+            get(),
             get(),
             get(),
             get(),

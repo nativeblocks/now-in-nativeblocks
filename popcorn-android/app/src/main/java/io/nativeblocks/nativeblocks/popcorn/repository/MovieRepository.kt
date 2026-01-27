@@ -4,6 +4,9 @@ import io.nativeblocks.nativeblocks.popcorn.cache.CacheManager
 import io.nativeblocks.nativeblocks.popcorn.network.RestApi
 import io.nativeblocks.nativeblocks.popcorn.network.Title
 import io.nativeblocks.nativeblocks.popcorn.network.TitleDetail
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -18,81 +21,134 @@ class MovieRepository(
         private const val KEY_RECENT_RELEASES = "recent_releases"
         private const val KEY_MOST_POPULAR = "most_popular_titles"
         private const val KEY_TITLE_DETAIL_PREFIX = "title_detail_"
+        private const val FRAME_INIT_DELAY_MS = 1000L
     }
 
-    suspend fun getTopRatedTitles(limit: Int = 10): Result<List<Title>> {
+    fun getTopRatedTitles(limit: Int = 10): Flow<Result<List<Title>>> = flow {
         val cacheKey = "${KEY_TOP_RATED}_$limit"
 
-        val cachedData = cacheManager.getFromCache(cacheKey)
-        if (cachedData != null) {
-            return runCatching {
-                json.decodeFromString<List<Title>>(cachedData)
+        var cacheHit = false
+        try {
+            val cachedData = cacheManager.getFromCache(cacheKey)
+            if (cachedData != null) {
+                val cachedResult = runCatching { json.decodeFromString<List<Title>>(cachedData) }
+                if (cachedResult.isSuccess) {
+                    cacheHit = true
+                    emit(cachedResult)
+                }
             }
+        } catch (e: Exception) {
         }
 
-        return restApi.getTopRatedTitles(limit).also { result ->
-            result.onSuccess { titles ->
-                cacheManager.saveToCache(cacheKey, json.encodeToString(titles))
+        val result = restApi.getTopRatedTitles(limit)
+
+        if (!cacheHit) {
+            delay(FRAME_INIT_DELAY_MS)
+        }
+
+        emit(result)
+
+        if (result.isSuccess) {
+            try {
+                cacheManager.saveToCache(cacheKey, json.encodeToString(result.getOrThrow()))
+            } catch (e: Exception) {
             }
         }
     }
 
-    suspend fun getRecentReleases(limit: Int = 10): Result<List<Title>> {
+    fun getRecentReleases(limit: Int = 10): Flow<Result<List<Title>>> = flow {
         val cacheKey = "${KEY_RECENT_RELEASES}_$limit"
 
-        val cachedData = cacheManager.getFromCache(cacheKey)
-        if (cachedData != null) {
-            return runCatching {
-                json.decodeFromString<List<Title>>(cachedData)
+        var cacheHit = false
+        try {
+            val cachedData = cacheManager.getFromCache(cacheKey)
+            if (cachedData != null) {
+                val cachedResult = runCatching { json.decodeFromString<List<Title>>(cachedData) }
+                if (cachedResult.isSuccess) {
+                    cacheHit = true
+                    emit(cachedResult)
+                }
             }
+        } catch (e: Exception) {
         }
 
-        return restApi.getRecentReleases(limit).also { result ->
-            result.onSuccess { titles ->
-                cacheManager.saveToCache(cacheKey, json.encodeToString(titles))
+        val result = restApi.getRecentReleases(limit)
+
+        if (!cacheHit) {
+            delay(FRAME_INIT_DELAY_MS)
+        }
+
+        emit(result)
+
+        if (result.isSuccess) {
+            try {
+                cacheManager.saveToCache(cacheKey, json.encodeToString(result.getOrThrow()))
+            } catch (e: Exception) {
             }
         }
     }
 
-    suspend fun getMostPopularTitles(limit: Int = 10): Result<List<Title>> {
+    fun getMostPopularTitles(limit: Int = 10): Flow<Result<List<Title>>> = flow {
         val cacheKey = "${KEY_MOST_POPULAR}_$limit"
 
-        val cachedData = cacheManager.getFromCache(cacheKey)
-        if (cachedData != null) {
-            return runCatching {
-                json.decodeFromString<List<Title>>(cachedData)
+        var cacheHit = false
+        try {
+            val cachedData = cacheManager.getFromCache(cacheKey)
+            if (cachedData != null) {
+                val cachedResult = runCatching { json.decodeFromString<List<Title>>(cachedData) }
+                if (cachedResult.isSuccess) {
+                    cacheHit = true
+                    emit(cachedResult)
+                }
             }
+        } catch (e: Exception) {
         }
 
-        return restApi.getMostPopulars(limit).also { result ->
-            result.onSuccess { titles ->
-                cacheManager.saveToCache(cacheKey, json.encodeToString(titles))
+        val result = restApi.getMostPopulars(limit)
+
+        if (!cacheHit) {
+            delay(FRAME_INIT_DELAY_MS)
+        }
+
+        emit(result)
+
+        if (result.isSuccess) {
+            try {
+                cacheManager.saveToCache(cacheKey, json.encodeToString(result.getOrThrow()))
+            } catch (e: Exception) {
             }
         }
     }
 
-    suspend fun getTitleDetails(titleId: String): Result<TitleDetail> {
+    fun getTitleDetails(titleId: String): Flow<Result<TitleDetail>> = flow {
         val cacheKey = "$KEY_TITLE_DETAIL_PREFIX$titleId"
 
-        val cachedData = cacheManager.getFromCache(cacheKey)
-        if (cachedData != null) {
-            return runCatching {
-                json.decodeFromString<TitleDetail>(cachedData)
+        var cacheHit = false
+        try {
+            val cachedData = cacheManager.getFromCache(cacheKey)
+            if (cachedData != null) {
+                val cachedResult = runCatching { json.decodeFromString<TitleDetail>(cachedData) }
+                if (cachedResult.isSuccess) {
+                    cacheHit = true
+                    emit(cachedResult)
+                }
             }
+        } catch (e: Exception) {
         }
 
-        return restApi.getTitleDetails(titleId).also { result ->
-            result.onSuccess { titleDetail ->
-                cacheManager.saveToCache(cacheKey, json.encodeToString(titleDetail))
+        val result = restApi.getTitleDetails(titleId)
+
+        if (!cacheHit) {
+            delay(FRAME_INIT_DELAY_MS)
+        }
+
+        emit(result)
+
+        if (result.isSuccess) {
+            try {
+                cacheManager.saveToCache(cacheKey, json.encodeToString(result.getOrThrow()))
+            } catch (e: Exception) {
             }
         }
-    }
-
-    suspend fun clearAllCache() {
-        cacheManager.clearCache()
-    }
-
-    suspend fun clearTitleDetailCache(titleId: String) {
-        cacheManager.clearCacheForKey("$KEY_TITLE_DETAIL_PREFIX$titleId")
     }
 }

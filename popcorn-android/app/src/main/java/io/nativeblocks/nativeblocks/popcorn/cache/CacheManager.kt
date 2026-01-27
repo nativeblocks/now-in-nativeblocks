@@ -15,7 +15,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class CacheManager(private val context: Context) {
 
     companion object {
-        private const val CACHE_EXPIRY_MS = 24 * 60 * 60 * 1000L
+        private const val CACHE_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000L
     }
 
     suspend fun saveToCache(key: String, jsonData: String) {

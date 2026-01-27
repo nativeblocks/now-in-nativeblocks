@@ -121,7 +121,7 @@ fun Image(
                 .size(imageSize)
                 .scale(Scale.FILL)
                 .bitmapConfig(Bitmap.Config.RGB_565)
-                .crossfade(false)
+                .crossfade(true)
                 .build(),
             contentDescription = "image",
             contentScale = scaleType,

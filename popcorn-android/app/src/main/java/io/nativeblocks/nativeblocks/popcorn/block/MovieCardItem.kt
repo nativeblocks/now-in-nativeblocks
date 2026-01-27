@@ -41,6 +41,7 @@ import io.nativeblocks.compiler.type.NativeBlockProp
 import io.nativeblocks.compiler.type.NativeBlockValuePicker
 import io.nativeblocks.compiler.type.NativeBlockValuePickerOption
 import io.nativeblocks.compiler.type.NativeBlockValuePickerPosition
+import io.nativeblocks.core.api.provider.block.BlockProps
 import io.nativeblocks.nativeblocks.popcorn.network.Title
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -49,13 +50,14 @@ import kotlinx.serialization.json.decodeFromJsonElement
     keyType = "POPCORN_MOVIE_CARD_ITEM",
     name = "Movie Card Item",
     description = "A clickable movie card displaying poster, title, rating, and year with customizable styling",
-    version = 3,
-    versionName = "3"
+    version = 4,
+    versionName = "4"
 )
 @Composable
 fun MovieCardItem(
-    @NativeBlockData(description = "JSON object of the movie item (Title model)")
-    itemJson: String = "{}",
+    blockProps: BlockProps? = null,
+    @NativeBlockData(description = "JSON array of the movie items (Title models)")
+    jsonList: String = "[]",
     @NativeBlockData(description = "The movie ID extracted from itemJson - bind this to NavigateToDetailAction's titleId parameter")
     movieId: String = "",
     @NativeBlockProp(
@@ -65,8 +67,6 @@ fun MovieCardItem(
         valuePickerOptions = [
             NativeBlockValuePickerOption("match", "Match parent"),
             NativeBlockValuePickerOption("wrap", "Wrap content"),
-            NativeBlockValuePickerOption("150", "150dp"),
-            NativeBlockValuePickerOption("180", "180dp")
         ],
         defaultValue = "150"
     )
@@ -180,14 +180,16 @@ fun MovieCardItem(
     )
     onClick: (id: String) -> Unit = {}
 ) {
-    // Parse the JSON item
-    val item: Title? = remember(itemJson) {
+
+    val list: List<Title>? = remember(jsonList) {
         try {
-            Json.decodeFromJsonElement<Title>(Json.parseToJsonElement(itemJson))
+            Json.decodeFromJsonElement<List<Title>>(Json.parseToJsonElement(jsonList))
         } catch (e: Exception) {
             null
         }
     }
+
+    val item = blockProps?.listItemIndex?.let { list?.get(it) }
 
     val movieId = movieId.ifBlank { item?.id.orEmpty() }
     val title = item?.primaryTitle ?: item?.originalTitle.orEmpty()

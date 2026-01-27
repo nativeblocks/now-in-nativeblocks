@@ -54,11 +54,14 @@ class GetTitleDetailsAction(
             return
         }
 
-        repository.getTitleDetails(parameters.titleId).onSuccess { titleDetail ->
-            val titleDetailJson = json.encodeToString(titleDetail.withSafeImage())
-            parameters.onSuccess(titleDetailJson)
-        }.onFailure { error ->
-            parameters.onFailure(error.message ?: "Unknown error")
-        }
+        repository.getTitleDetails(parameters.titleId)
+            .collect { result ->
+                result.onSuccess { titleDetail ->
+                    val titleDetailJson = json.encodeToString(titleDetail.withSafeImage())
+                    parameters.onSuccess(titleDetailJson)
+                }.onFailure { error ->
+                    parameters.onFailure(error.message ?: "Unknown error")
+                }
+            }
     }
 }
