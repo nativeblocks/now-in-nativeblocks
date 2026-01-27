@@ -91,7 +91,7 @@ class ParseTitleDetailAction(
 
             val originCountries = json.encodeToString(titleDetail.originCountries)
             val primaryImageUrl = titleDetail.primaryImage?.url.orEmpty()
-            val genres = json.encodeToString(titleDetail.genres)
+            val genres = titleDetail.genres.joinToString(",")
             val plot = titleDetail.plot.orEmpty()
             val aggregateRating = titleDetail.rating?.aggregateRating?.toString().orEmpty()
             val voteCount = titleDetail.rating?.voteCount?.toString().orEmpty()
