@@ -15,14 +15,15 @@ import io.nativeblocks.nativeblocks.popcorn.action.GetTopRatedTitlesAction
 import io.nativeblocks.nativeblocks.popcorn.action.GoBackAction
 import io.nativeblocks.nativeblocks.popcorn.action.NavigateToDetailAction
 import io.nativeblocks.nativeblocks.popcorn.action.ParseTitleDetailAction
+import io.nativeblocks.nativeblocks.popcorn.cache.CacheManager
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.action.AppActionProvider
 import io.nativeblocks.nativeblocks.popcorn.integration.consumer.block.AppBlockProvider
 import io.nativeblocks.wandkit.DevKit
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.nativeblocks.wandkit.PreviewKit
 
 class Nativeblocks(
     private val context: Context,
+    private val cacheManager: CacheManager,
     private val getRecentReleasesAction: GetRecentReleasesAction,
     private val getTitleDetailsAction: GetTitleDetailsAction,
     private val getTopRatedTitlesAction: GetTopRatedTitlesAction,
@@ -31,13 +32,17 @@ class Nativeblocks(
     private val navigateToDetailAction: NavigateToDetailAction,
     private val parseTitleDetailAction: ParseTitleDetailAction
 ) {
-    fun initNativeblocks() {
+    suspend fun getDevMode(): Boolean = cacheManager.getDevMode()
+
+    suspend fun saveDevMode(isDevMode: Boolean) = cacheManager.saveDevMode(isDevMode)
+
+    fun initNativeblocks(developmentMode: Boolean = true) {
         NativeblocksManager.initialize(
             applicationContext = context,
             edition = NativeblocksEdition.Cloud(
                 endpoint = BuildConfig.NATIVEBLOCKS_API_URL,
                 apiKey = BuildConfig.NATIVEBLOCKS_API_KEY,
-                developmentMode = BuildConfig.DEBUG
+                developmentMode = developmentMode
             )
         )
         FoundationProvider.provide()
@@ -53,17 +58,24 @@ class Nativeblocks(
         )
         NativeblocksManager.getInstance().provideEventLogger("APP_LOGGER", AppLogger())
     }
-    suspend fun initWandkit(activity: ComponentActivity) {
-        withContext(Dispatchers.IO) {
-            if (BuildConfig.DEBUG) {
-                val devKit = DevKit.Builder(activity)
-                    .keepScreenOn()
-                    .autoConnect()
-                    .logTracking()
-                    .build()
-                NativeblocksManager.getInstance().wandkit(devKit)
-            }
-        }
+
+    fun initDevKit(activity: ComponentActivity) {
+        val devKit = DevKit.Builder(activity)
+            .keepScreenOn()
+            .autoConnect()
+            .logTracking()
+            .build()
+        NativeblocksManager.getInstance().wandkit(devKit)
+    }
+
+    fun initPreviewKit() {
+        val previewKit = PreviewKit.Builder().build()
+        NativeblocksManager.getInstance().wandkit(previewKit)
+    }
+
+    fun reinitialize(developmentMode: Boolean) {
+        NativeblocksManager.getInstance().destroy()
+        initNativeblocks(developmentMode)
     }
 }
 
